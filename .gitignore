@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.env
+.env.local
+*.log
+.DS_Store
+coverage/
+cdk.out/
+infra/cdk.out/
+infra/node_modules/
+.aws-sam/
+*.pem
+certs/
+.idea/
+.vscode/

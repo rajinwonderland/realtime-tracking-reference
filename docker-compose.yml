@@ -1,0 +1,70 @@
+services:
+  postgis:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: tracking
+      POSTGRES_USER: tracker
+      POSTGRES_PASSWORD: tracker
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgis_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tracker -d tracking"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./ops/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["node", "--import", "tsx", "scripts/migrate.ts"]
+    environment:
+      APP_ENV: dev
+      DATABASE_URL: postgres://tracker:tracker@postgis:5432/tracking
+    depends_on:
+      postgis:
+        condition: service_healthy
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["node", "--import", "tsx", "src/api/server.ts"]
+    environment:
+      APP_ENV: dev
+      PORT: 8080
+      DATABASE_URL: postgres://tracker:tracker@postgis:5432/tracking
+      CORS_ORIGIN: "*"
+    ports:
+      - "8080:8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  ingest:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["node", "--import", "tsx", "src/ingest/local-mqtt-worker.ts"]
+    environment:
+      APP_ENV: dev
+      DATABASE_URL: postgres://tracker:tracker@postgis:5432/tracking
+      MQTT_URL: mqtt://mosquitto:1883
+      MQTT_TOPIC: devices/+/telemetry
+    depends_on:
+      mosquitto:
+        condition: service_started
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  postgis_data:

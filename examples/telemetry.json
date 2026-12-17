@@ -1,0 +1,9 @@
+{
+  "device_id": "veh-0001",
+  "lat": 37.7749,
+  "lon": -122.4194,
+  "speed_mps": 12.5,
+  "heading_deg": 275.0,
+  "accuracy_m": 8.0,
+  "recorded_at": "2026-03-17T19:00:00.000Z"
+}

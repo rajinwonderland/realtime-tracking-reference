@@ -1,0 +1,37 @@
+{
+  "name": "realtime-tracking-reference",
+  "version": "1.0.0",
+  "description": "Reference architecture for live GPS tracking on AWS IoT Core and PostGIS",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --import tsx --test tests/**/*.test.ts",
+    "api": "tsx src/api/server.ts",
+    "ingest:local": "tsx src/ingest/local-mqtt-worker.ts",
+    "simulate": "tsx load-tests/fleet-simulator.ts",
+    "migrate": "tsx scripts/migrate.ts",
+    "loadtest:ingest": "k6 run load-tests/k6/ingest-and-query.js",
+    "loadtest:track": "k6 run load-tests/k6/track-query.js",
+    "cdk": "npm --prefix infra run",
+    "lint": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@aws-sdk/client-kinesis": "^3.758.0",
+    "@aws-sdk/client-secrets-manager": "^3.758.0",
+    "express": "^4.21.2",
+    "mqtt": "^5.10.4",
+    "pg": "^8.13.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.13.10",
+    "@types/pg": "^8.11.11",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}
