@@ -9,7 +9,7 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "node --import tsx --test tests/**/*.test.ts",
+    "test": "node --import tsx --test tests/batch.test.ts tests/config.test.ts tests/geofence.test.ts tests/kinesis-handler.test.ts tests/validation.test.ts",
     "api": "tsx src/api/server.ts",
     "ingest:local": "tsx src/ingest/local-mqtt-worker.ts",
     "simulate": "tsx load-tests/fleet-simulator.ts",
